@@ -1,8 +1,11 @@
 package com.s2.LogiTrack.model;
 
+import com.s2.LogiTrack.model.listener.AuditoriaListener;
 import jakarta.persistence.*;
 import lombok.*;
-import com.s2.LogiTrack.model.listener.AuditoriaListener;
+import java.util.HashMap;
+import java.util.Map;
+
 @Entity
 @Table(name = "bodega")
 @EntityListeners(AuditoriaListener.class)
@@ -32,4 +35,20 @@ public class Bodega {
 
     @Column(nullable = false, length = 100)
     private String encargado;
+
+    // --- CAMPOS PARA AUDITORÍA ---
+    @Transient
+    private Map<String, Object> estadoAnterior = new HashMap<>();
+
+    public Map<String, Object> getEstadoAnterior() {
+        return estadoAnterior;
+    }
+
+    @PostLoad
+    public void capturarEstadoAnterior() {
+        this.estadoAnterior = new HashMap<>();
+        this.estadoAnterior.put("nombre", this.nombre);
+        this.estadoAnterior.put("capacidad", this.capacidad);
+        this.estadoAnterior.put("encargado", this.encargado);
+    }
 }

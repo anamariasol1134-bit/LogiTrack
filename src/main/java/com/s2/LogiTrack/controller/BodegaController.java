@@ -5,6 +5,8 @@ import com.s2.LogiTrack.dto.response.BodegaResponse;
 import com.s2.LogiTrack.service.BodegaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,47 +20,67 @@ import java.util.List;
 @RestController
 @RequestMapping("/bodegas")
 @RequiredArgsConstructor
-@Tag(name = "Bodegas", description = "Endpoints para la gestión de las bodegas de LogiTrack")
+@Tag(name = "Bodegas", description = "Endpoints para gestión de bodegas")
 public class BodegaController {
 
     private final BodegaService bodegaService;
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'EMPLEADO')")
-    @Operation(summary = "Listar todas las bodegas", description = "Obtiene una lista con todas las bodegas registradas en el sistema.")
+    @Operation(summary = "Listar bodegas")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Consulta exitosa"),
+            @ApiResponse(responseCode = "401", description = "No autenticado")
+    })
     public ResponseEntity<List<BodegaResponse>> listar() {
         return ResponseEntity.ok(bodegaService.listar());
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'EMPLEADO')")
-    @Operation(summary = "Buscar bodega por ID", description = "Retorna los detalles de una bodega específica.")
-    public ResponseEntity<BodegaResponse> buscarPorId(
-            @Parameter(description = "ID único de la bodega a consultar") @PathVariable Long id) {
+    @Operation(summary = "Buscar bodega por ID")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Bodega encontrada"),
+            @ApiResponse(responseCode = "404", description = "Bodega no encontrada")
+    })
+    public ResponseEntity<BodegaResponse> buscarPorId(@Parameter(description = "ID de bodega") @PathVariable Long id) {
         return ResponseEntity.ok(bodegaService.buscarPorId(id));
     }
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Crear una bodega", description = "Registra una nueva bodega. Solo disponible para usuarios con rol ADMIN.")
+    @Operation(summary = "Crear bodega")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Bodega creada"),
+            @ApiResponse(responseCode = "400", description = "Capacidad inválida"),
+            @ApiResponse(responseCode = "403", description = "No autorizado"),
+            @ApiResponse(responseCode = "409", description = "El nombre ya existe")
+    })
     public ResponseEntity<BodegaResponse> crear(@Valid @RequestBody BodegaRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(bodegaService.crear(request));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Actualizar una bodega", description = "Actualiza los datos de una bodega existente. Solo para ADMIN.")
-    public ResponseEntity<BodegaResponse> actualizar(
-            @Parameter(description = "ID de la bodega a actualizar") @PathVariable Long id,
-            @Valid @RequestBody BodegaRequest request) {
+    @Operation(summary = "Actualizar bodega")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Bodega actualizada"),
+            @ApiResponse(responseCode = "404", description = "Bodega no encontrada"),
+            @ApiResponse(responseCode = "403", description = "No autorizado")
+    })
+    public ResponseEntity<BodegaResponse> actualizar(@PathVariable Long id, @Valid @RequestBody BodegaRequest request) {
         return ResponseEntity.ok(bodegaService.actualizar(id, request));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Eliminar una bodega", description = "Borra la bodega siempre y cuando no tenga productos en existencia. Solo ADMIN.")
-    public ResponseEntity<Void> eliminar(
-            @Parameter(description = "ID de la bodega a eliminar") @PathVariable Long id) {
+    @Operation(summary = "Eliminar bodega")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Bodega eliminada"),
+            @ApiResponse(responseCode = "404", description = "Bodega no encontrada"),
+            @ApiResponse(responseCode = "409", description = "La bodega tiene existencias")
+    })
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         bodegaService.eliminar(id);
         return ResponseEntity.noContent().build();
     }

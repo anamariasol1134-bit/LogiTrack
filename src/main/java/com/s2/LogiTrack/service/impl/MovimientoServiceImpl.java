@@ -110,7 +110,6 @@ public class MovimientoServiceImpl implements MovimientoService {
             }
 
             if (request.tipo() == TipoMovimiento.ENTRADA || request.tipo() == TipoMovimiento.TRANSFERENCIA) {
-                // --- CORRECCIÓN LAMBDA DESTINO ---
                 final Bodega bodegaDestinoFinal = bodegaDestino;
 
                 Existencia destino = existenciaRepository.findByBodegaIdAndProductoId(bodegaDestinoFinal.getId(), producto.getId())
@@ -169,6 +168,7 @@ public class MovimientoServiceImpl implements MovimientoService {
     @Override
     @Transactional
     public void anular(Long id, String motivo) {
+        // 1. Buscamos el movimiento (se ejecuta @PostLoad)
         Movimiento movimiento = movimientoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Movimiento no encontrado"));
 
@@ -191,7 +191,6 @@ public class MovimientoServiceImpl implements MovimientoService {
             }
 
             if (movimiento.getTipo() == TipoMovimiento.SALIDA || movimiento.getTipo() == TipoMovimiento.TRANSFERENCIA) {
-                // --- CORRECCIÓN LAMBDA ORIGEN ---
                 final Bodega bodegaOrigenFinal = movimiento.getBodegaOrigen();
 
                 Existencia origen = existenciaRepository.findByBodegaIdAndProductoId(bodegaOrigenFinal.getId(), producto.getId())
@@ -208,6 +207,7 @@ public class MovimientoServiceImpl implements MovimientoService {
             }
         }
 
+        // 2. Modificamos el MISMO objeto
         movimiento.setEstado(EstadoMovimiento.ANULADO);
         movimiento.setFechaAnulacion(LocalDateTime.now());
         movimiento.setMotivoAnulacion(motivo);

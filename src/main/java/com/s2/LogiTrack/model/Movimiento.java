@@ -2,12 +2,15 @@ package com.s2.LogiTrack.model;
 
 import com.s2.LogiTrack.model.enums.EstadoMovimiento;
 import com.s2.LogiTrack.model.enums.TipoMovimiento;
+import com.s2.LogiTrack.model.listener.AuditoriaListener;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
-import com.s2.LogiTrack.model.listener.AuditoriaListener;
+import java.util.Map;
+
 @Entity
 @Table(name = "movimiento")
 @EntityListeners(AuditoriaListener.class)
@@ -69,6 +72,24 @@ public class Movimiento {
         }
         if (estado == null) {
             estado = EstadoMovimiento.REGISTRADO;
+        }
+    }
+
+    // --- CAMPOS PARA AUDITORÍA ---
+    @Transient
+    private Map<String, Object> estadoAnterior = new HashMap<>();
+
+    public Map<String, Object> getEstadoAnterior() {
+        return estadoAnterior;
+    }
+
+    @PostLoad
+    public void capturarEstadoAnterior() {
+        this.estadoAnterior = new HashMap<>();
+        this.estadoAnterior.put("tipo", this.tipo != null ? this.tipo.name() : null);
+        this.estadoAnterior.put("estado", this.estado != null ? this.estado.name() : null);
+        if (this.observacion != null) {
+            this.estadoAnterior.put("observacion", this.observacion);
         }
     }
 }

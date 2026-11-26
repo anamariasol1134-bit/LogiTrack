@@ -5,11 +5,11 @@ import com.s2.LogiTrack.model.enums.Rol;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDateTime;
-import com.s2.LogiTrack.model.listener.AuditoriaListener;
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.util.HashMap;
+import java.util.Map;
+
 @Entity
 @Table(name = "usuario")
-@EntityListeners(AuditoriaListener.class)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -43,7 +43,6 @@ public class Usuario {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "aprobado_por_id")
-    @JsonIgnore
     private Usuario aprobadoPor;
 
     @Column(name = "fecha_aprobacion")
@@ -57,5 +56,22 @@ public class Usuario {
         if (fechaCreacion == null) {
             fechaCreacion = LocalDateTime.now();
         }
+    }
+
+    // --- CAMPOS PARA AUDITORÍA ---
+    @Transient
+    private Map<String, Object> estadoAnterior = new HashMap<>();
+
+    public Map<String, Object> getEstadoAnterior() {
+        return estadoAnterior;
+    }
+
+    @PostLoad
+    public void capturarEstadoAnterior() {
+        this.estadoAnterior = new HashMap<>();
+        this.estadoAnterior.put("nombre", this.nombre);
+        this.estadoAnterior.put("username", this.username);
+        this.estadoAnterior.put("estado", this.estadoCuenta != null ? this.estadoCuenta.name() : null);
+        this.estadoAnterior.put("rol", this.rol != null ? this.rol.name() : null);
     }
 }

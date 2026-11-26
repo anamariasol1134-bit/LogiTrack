@@ -5,6 +5,8 @@ import com.s2.LogiTrack.dto.response.ProveedorResponse;
 import com.s2.LogiTrack.service.ProveedorService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,47 +20,65 @@ import java.util.List;
 @RestController
 @RequestMapping("/proveedores")
 @RequiredArgsConstructor
-@Tag(name = "Proveedores", description = "Endpoints para la gestión de proveedores de productos")
+@Tag(name = "Proveedores", description = "Endpoints para la gestión de proveedores")
 public class ProveedorController {
 
     private final ProveedorService proveedorService;
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'EMPLEADO')")
-    @Operation(summary = "Listar proveedores", description = "Obtiene una lista de todos los proveedores registrados.")
+    @Operation(summary = "Listar proveedores")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Consulta exitosa"),
+            @ApiResponse(responseCode = "401", description = "No autenticado")
+    })
     public ResponseEntity<List<ProveedorResponse>> listar() {
         return ResponseEntity.ok(proveedorService.listar());
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'EMPLEADO')")
-    @Operation(summary = "Buscar proveedor por ID", description = "Retorna los detalles de un proveedor específico.")
-    public ResponseEntity<ProveedorResponse> buscarPorId(
-            @Parameter(description = "ID del proveedor a consultar") @PathVariable Long id) {
+    @Operation(summary = "Buscar proveedor por ID")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Proveedor encontrado"),
+            @ApiResponse(responseCode = "404", description = "Proveedor no encontrado")
+    })
+    public ResponseEntity<ProveedorResponse> buscarPorId(@Parameter(description = "ID del proveedor") @PathVariable Long id) {
         return ResponseEntity.ok(proveedorService.buscarPorId(id));
     }
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Crear un proveedor", description = "Registra un nuevo proveedor. Solo ADMIN.")
+    @Operation(summary = "Crear proveedor")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Proveedor creado"),
+            @ApiResponse(responseCode = "400", description = "Datos inválidos"),
+            @ApiResponse(responseCode = "403", description = "No autorizado"),
+            @ApiResponse(responseCode = "409", description = "El NIT ya existe")
+    })
     public ResponseEntity<ProveedorResponse> crear(@Valid @RequestBody ProveedorRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(proveedorService.crear(request));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Actualizar un proveedor", description = "Actualiza los datos de un proveedor. Solo ADMIN.")
-    public ResponseEntity<ProveedorResponse> actualizar(
-            @Parameter(description = "ID del proveedor a actualizar") @PathVariable Long id,
-            @Valid @RequestBody ProveedorRequest request) {
+    @Operation(summary = "Actualizar proveedor")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Proveedor actualizado"),
+            @ApiResponse(responseCode = "404", description = "Proveedor no encontrado")
+    })
+    public ResponseEntity<ProveedorResponse> actualizar(@PathVariable Long id, @Valid @RequestBody ProveedorRequest request) {
         return ResponseEntity.ok(proveedorService.actualizar(id, request));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Desactivar un proveedor", description = "Realiza un borrado lógico (activo=false) del proveedor. Solo ADMIN.")
-    public ResponseEntity<Void> desactivar(
-            @Parameter(description = "ID del proveedor a desactivar") @PathVariable Long id) {
+    @Operation(summary = "Desactivar proveedor")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Proveedor desactivado"),
+            @ApiResponse(responseCode = "404", description = "Proveedor no encontrado")
+    })
+    public ResponseEntity<Void> desactivar(@PathVariable Long id) {
         proveedorService.desactivar(id);
         return ResponseEntity.noContent().build();
     }

@@ -29,8 +29,6 @@ public class BodegaServiceImpl implements BodegaService {
     private final MunicipioRepository municipioRepository;
     private final ExistenciaRepository existenciaRepository;
     private final BodegaMapper bodegaMapper;
-
-    // --- NUEVA INYECCIÓN ---
     private final ProductoRepository productoRepository;
 
     @Override
@@ -45,7 +43,6 @@ public class BodegaServiceImpl implements BodegaService {
         Bodega bodega = bodegaMapper.toEntity(request, municipio);
         Bodega guardada = bodegaRepository.save(bodega);
 
-        // --- NUEVA LÓGICA: Crear existencia en 0 para todos los productos ---
         List<Producto> productos = productoRepository.findAll();
         for (Producto producto : productos) {
             Existencia existencia = new Existencia();
@@ -78,12 +75,14 @@ public class BodegaServiceImpl implements BodegaService {
     @Override
     @Transactional
     public BodegaResponse actualizar(Long id, BodegaRequest request) {
+        // 1. Buscamos la bodega real (se ejecuta @PostLoad)
         Bodega bodega = bodegaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Bodega no encontrada"));
 
         Municipio municipio = municipioRepository.findById(request.municipioId())
                 .orElseThrow(() -> new ResourceNotFoundException("Municipio no encontrado"));
 
+        // 2. Modificamos el MISMO objeto
         bodega.setNombre(request.nombre());
         bodega.setUbicacion(request.ubicacion());
         bodega.setMunicipio(municipio);
@@ -99,7 +98,6 @@ public class BodegaServiceImpl implements BodegaService {
         Bodega bodega = bodegaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Bodega no encontrada"));
 
-        // Validación: no borrar si tiene existencias
         boolean tieneExistencias = existenciaRepository.findAll().stream()
                 .anyMatch(e -> e.getBodega().getId().equals(id) && e.getCantidad() > 0);
 
@@ -107,7 +105,6 @@ public class BodegaServiceImpl implements BodegaService {
             throw new ReglaNegocioException("No se puede eliminar la bodega porque tiene productos en existencia.");
         }
 
-        // Si la bodega está vacía, borramos primero sus registros en existencia
         List<Existencia> existenciasVacias = existenciaRepository.findAll().stream()
                 .filter(e -> e.getBodega().getId().equals(id))
                 .collect(Collectors.toList());

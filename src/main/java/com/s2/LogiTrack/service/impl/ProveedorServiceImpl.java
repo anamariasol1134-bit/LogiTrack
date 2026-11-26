@@ -57,12 +57,14 @@ public class ProveedorServiceImpl implements ProveedorService {
     @Override
     @Transactional
     public ProveedorResponse actualizar(Long id, ProveedorRequest request) {
+        // 1. Buscamos el proveedor real (se ejecuta @PostLoad)
         Proveedor proveedor = proveedorRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Proveedor no encontrado"));
 
         Municipio municipio = municipioRepository.findById(request.municipioId())
                 .orElseThrow(() -> new ResourceNotFoundException("Municipio no encontrado"));
 
+        // 2. Modificamos el MISMO objeto
         proveedor.setNombre(request.nombre());
         proveedor.setNit(request.nit());
         proveedor.setTelefono(request.telefono());

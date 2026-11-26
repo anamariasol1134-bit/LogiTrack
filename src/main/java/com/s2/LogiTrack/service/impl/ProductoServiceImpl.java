@@ -28,7 +28,7 @@ public class ProductoServiceImpl implements ProductoService {
     private final ProductoMapper productoMapper;
     private final BodegaRepository bodegaRepository;
     private final ExistenciaRepository existenciaRepository;
-    private final ProveedorRepository proveedorRepository; // NUEVO
+    private final ProveedorRepository proveedorRepository;
 
     @Override
     @Transactional
@@ -88,6 +88,7 @@ public class ProductoServiceImpl implements ProductoService {
     @Override
     @Transactional
     public ProductoResponse actualizar(Long id, ProductoRequest request) {
+        // 1. Buscamos el producto real (se ejecuta @PostLoad)
         Producto producto = productoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado"));
 
@@ -97,6 +98,7 @@ public class ProductoServiceImpl implements ProductoService {
                     .orElseThrow(() -> new ResourceNotFoundException("Proveedor no encontrado"));
         }
 
+        // 2. Modificamos el MISMO objeto
         producto.setSku(request.sku());
         producto.setNombre(request.nombre());
         producto.setCategoria(request.categoria());
