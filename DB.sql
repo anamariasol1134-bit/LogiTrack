@@ -245,3 +245,10 @@ INSERT INTO movimiento_item (movimiento_id, producto_id, cantidad, precio_unitar
 (4, 2,  1,   45000.00);
 
 SET FOREIGN_KEY_CHECKS = 1;
+create table travel_bodega (id bigint auto_increment primary key, nombre varchar(100) not null, ubicacion varchar(150)not null)engine=InnoDB;
+create table travel_producto (id bigint auto_increment primary key, nombre varchar(100) not null, acciones varchar(150)not null, bodega_id bigint not null, constraint fk_travel_producto_bodega foreign key (bodega_id) references travel_bodega(id))engine=InnoDB;
+insert into travel_bodega (nombre,ubicacion) VALUES ('bodega central travel', 'bogota');
+insert into travel_bodega (nombre,ubicacion) VALUES ('bodega norte travel', 'medellin');
+insert into travel_producto (nombre,acciones,bodega_id) VALUES ('pasaporte', 10, 1);
+insert into travel_producto (nombre,acciones,bodega_id) VALUES ('maleta de viaje', 5, 1);
+insert into travel_producto (nombre,acciones,bodega_id) VALUES ('kit de aseo', 20, 2);
